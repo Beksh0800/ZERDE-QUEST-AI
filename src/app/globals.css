@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+@theme {
+  /* Основная «квестовая» палитра — ярче и насыщеннее прежней */
+  --color-brand-50: #eef0ff;
+  --color-brand-100: #e0e4ff;
+  --color-brand-200: #c6ccff;
+  --color-brand-300: #a3aeff;
+  --color-brand-400: #838ff9;
+  --color-brand-500: #6b6ef5;
+  --color-brand-600: #5145e8;
+  --color-brand-700: #4136c4;
+  --color-brand-800: #362d9c;
+  --color-brand-900: #2e287d;
+
+  /* Акценты для «лабораторных» карточек */
+  --color-leaf: #22c55e;
+  --color-leaf-soft: #dcfce7;
+  --color-aqua: #06b6d4;
+  --color-aqua-soft: #cffafe;
+  --color-sun: #f59e0b;
+  --color-sun-soft: #fef3c7;
+  --color-berry: #ec4899;
+  --color-berry-soft: #fce7f3;
+  --color-grape: #a855f7;
+  --color-grape-soft: #f3e8ff;
+
+  --color-canvas: #f2f4ff;
+  --color-ink: #221f4b;
+  --color-muted: #6f6f9b;
+
+  --font-sans:
+    var(--font-inter), "Inter", "Segoe UI", "Noto Sans", system-ui, -apple-system,
+    sans-serif;
+
+  /* Крупные скругления — основа «пухлого» детского интерфейса */
+  --radius-card: 2rem;
+
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-wiggle: wiggle 3s ease-in-out infinite;
+  --animate-pop: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-bounce-soft: bounce-soft 2.2s ease-in-out infinite;
+  --animate-blink: blink 4.5s step-end infinite;
+  --animate-sparkle: sparkle 2.4s ease-in-out infinite;
+  --animate-confetti: confetti 2.6s ease-in forwards;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes wiggle {
+  0%, 92%, 100% { transform: rotate(0deg); }
+  94% { transform: rotate(-7deg); }
+  96% { transform: rotate(7deg); }
+  98% { transform: rotate(-4deg); }
+}
+
+@keyframes pop {
+  0% { transform: scale(0.85); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes bounce-soft {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.03); }
+}
+
+@keyframes blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.1); }
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(20deg); }
+}
+
+@keyframes confetti {
+  0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+}
+
+@layer base {
+  html, body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body { font-family: var(--font-sans); }
+
+  /* Формы не наследуют шрифт страницы сами. */
+  input, textarea, select, button { font-family: inherit; }
+
+  /* Игровой фон: цветные пятна + сетка «тетрадки в клетку» */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(45rem 26rem at 8% -8%, #d9dcff 0%, transparent 62%),
+      radial-gradient(38rem 24rem at 98% 2%, #cdf3ff 0%, transparent 58%),
+      radial-gradient(32rem 22rem at 60% 100%, #ffe6f4 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgba(81, 69, 232, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(81, 69, 232, 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(70% 60% at 50% 40%, #000 40%, transparent 100%);
+    pointer-events: none;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brand-400);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Карточка: толстая светлая рамка и мягкая «подушка» снизу */
+  .card {
+    @apply rounded-[2rem] border-2 border-white bg-white/95 shadow-[0_18px_40px_-22px_rgba(52,42,150,0.45)] backdrop-blur;
+  }
+
+  /* Интерактивная карточка — приподнимается и слегка растёт */
+  .card-pop {
+    @apply transition duration-200 hover:-translate-y-1 hover:shadow-[0_26px_50px_-20px_rgba(52,42,150,0.5)];
+  }
+
+  .field {
+    @apply w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-base font-semibold text-[color:var(--color-ink)] placeholder:font-normal placeholder:text-slate-400 transition focus:border-brand-400 focus:ring-4 focus:ring-brand-100 focus:outline-none;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-2xl border-2 px-4 py-2.5 text-sm font-extrabold transition active:translate-y-0.5;
+  }
+
+  /* «Пухлая» кнопка: нижняя тень-подложка, которая уходит при нажатии */
+  .btn-3d {
+    @apply relative transition-all duration-100 active:translate-y-[3px];
+    box-shadow: 0 4px 0 0 var(--btn-shadow, rgba(0, 0, 0, 0.18));
+  }
+  .btn-3d:active {
+    box-shadow: 0 1px 0 0 var(--btn-shadow, rgba(0, 0, 0, 0.18));
+  }
+  .btn-3d:disabled {
+    @apply translate-y-0;
+    box-shadow: 0 4px 0 0 var(--btn-shadow, rgba(0, 0, 0, 0.18));
+  }
+
+  /* Шестигранник для бейджей — как в макете достижений */
+  .hexagon {
+    clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  }
+}
+
+@media print {
+  body::before, body::after { display: none; }
+  .no-print { display: none !important; }
+  .card {
+    box-shadow: none;
+    border: 1px solid #d8ddf0;
+    break-inside: avoid;
+  }
+}
