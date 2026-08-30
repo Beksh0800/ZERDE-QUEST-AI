@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { CATEGORY_ICON } from "@/components/art/registry";
-import { Badge, ProgressBar } from "@/components/ui";
+import { Badge, cx, ProgressBar } from "@/components/ui";
 import { TOTAL_STEPS } from "@/lib/constants";
 import { completedStepCount } from "@/lib/firebase/db";
 import { t } from "@/lib/i18n/kk";
@@ -14,7 +14,14 @@ const STATUS_TONE: Record<ProjectStatus, string> = {
   completed: "bg-brand-50 text-brand-700",
 };
 
-export function ProjectCard({ project }: { project: Project }) {
+export function ProjectCard({
+  project,
+  onDelete,
+}: {
+  project: Project;
+  /** Беріл­се, карточкада жою батырмасы көрінеді (тек толық тізім бетінде). */
+  onDelete?: (project: Project) => void;
+}) {
   const done = completedStepCount(project);
   const CategoryIcon = CATEGORY_ICON[project.category];
   const href =
@@ -25,9 +32,24 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <Link
       href={href}
-      className="card card-pop block p-5"
+      className="card card-pop relative block p-5"
     >
-      <div className="flex items-start justify-between gap-3">
+      {onDelete ? (
+        <button
+          type="button"
+          aria-label={t.common.delete}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onDelete(project);
+          }}
+          className="absolute top-2.5 right-2.5 z-10 flex h-7 w-7 items-center justify-center rounded-xl text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+        >
+          ✕
+        </button>
+      ) : null}
+
+      <div className={cx("flex items-start justify-between gap-3", onDelete && "pr-8")}>
         <CategoryIcon size={52} />
         <Badge tone={STATUS_TONE[project.status]}>
           {t.projects.status[project.status]}
