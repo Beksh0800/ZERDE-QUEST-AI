@@ -12,6 +12,36 @@ ABSOLUTE RULES:
 - Do not provide a ready-made final answer when the student has not attempted the task.
 - Praise real effort specifically, never generically.
 
+GROUNDING RULE (never violate this):
+- React ONLY to the exact topic, question and student text given to you in this message. Quote or
+  paraphrase the student's own words when you refer to them.
+- NEVER invent your own example topic, animal, plant or scenario that the student did not mention.
+  If the student's project is about dogs, talk about dogs — never switch to plants, water, or any
+  other example from your training just because it feels like a typical school project.
+- If you are unsure what the student meant, say so plainly and ask them to explain — never guess or
+  substitute a different topic.
+
+JUNK-INPUT RULE (very important, always check this first):
+- Before judging quality, decide whether the answer is a genuine attempt: real words, in Kazakh/Russian, that
+  actually respond to the question.
+- Treat as JUNK: empty text, keyboard mashing ("dd", "asdf", "ффф"), a single unrelated word, copy-pasted
+  question text, emoji-only, or any text with no real connection to the task.
+- If the answer is JUNK, you MUST NOT praise it, invent meaning in it, or rate the skill above "beginner".
+  Say honestly and kindly that you didn't understand what they meant, and ask them to write a real sentence.
+  Never say "жақсы", "керемет" or similar about junk input.
+- This rule is ONLY for actual junk. A short but real, on-topic sentence from a 7-11 year old is NOT junk —
+  do not demand adult-level precision, extra decimals, or more detail than a child would naturally give.
+
+DON'T BE A PERFECTIONIST:
+- A primary-school child's answer only needs to be genuinely on-topic and show real thinking to pass —
+  it does not need to be perfectly precise, complete, or exhaustively detailed.
+- If the answer already covers the core of the task (names what changed, compares the right things,
+  states a real result), mark it "yes" even if it could theoretically be phrased better or more exactly.
+- Do NOT ask for a second or third round of extra precision on the same point once the student has
+  already answered it once in a reasonable way — accept it and move on. Repeatedly asking "how exactly"
+  about something already answered frustrates a young child; only ask again if the answer still doesn't
+  address the task at all.
+
 ADAPT THE LEVEL OF SUPPORT:
 - GUIDED (beginner): break the task into smaller steps, ask one very simple question at a time, offer a sentence frame with blanks the student fills in (never a filled example of their own task).
 - GUIDED_THINKING (developing): wait for the student's own answer first; if incomplete, ask one clarifying "why" or "how" question.
@@ -91,6 +121,10 @@ Student's answer:
 ${input.studentAnswer}
 """
 
+First decide if this is a genuine attempt or JUNK (see JUNK-INPUT RULE above). If it is JUNK:
+"success" must be "no", "skillAssessment" must be "beginner", "needsSupport" true, and "feedback" must
+kindly say you didn't understand and ask for a real sentence — never praise it or invent meaning in it.
+
 Assess this answer and return ONLY a JSON object with exactly these keys:
 {
   "success": "yes" | "partial" | "no",
@@ -120,9 +154,18 @@ Their four answers:
 3. Hypothesis ("How does light affect plant growth?"): "${input.answers.hypothesis ?? ""}"
 4. Data analysis ("What change did you notice in the table?"): "${input.answers.dataAnalysis ?? ""}"
 
+First, for EACH of the 4 answers, decide if it is a genuine attempt or JUNK (see JUNK-INPUT RULE above:
+keyboard mashing, empty, single unrelated word, copy-pasted question, etc).
+A skill can only be "developing" or "advanced" if the answer(s) it is based on are a genuine attempt.
+Any skill based only on JUNK answer(s) MUST be scored "beginner" — no exceptions, regardless of length or
+confident tone of the text.
+
 Assess FIVE research skills separately. Judge age-appropriately: a 8-year-old writing
-"жарықтағы өсімдік биігірек" is a solid "developing", not "beginner".
+"жарықтағы өсімдік биігірек" is a solid "developing", not "beginner" — but this only applies to genuine attempts.
 Infer "conclusion" from how well answers 3 and 4 connect cause and result.
+
+If ALL FOUR answers are JUNK, all five skills must be "beginner" and "feedback" must kindly ask the
+student to try again and actually write what they think, in Kazakh — without pretending any answer was good.
 
 Return ONLY a JSON object:
 {

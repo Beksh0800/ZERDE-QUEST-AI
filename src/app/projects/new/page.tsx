@@ -70,6 +70,7 @@ function NewProject() {
         title: topic.title,
         description: topic.description,
         category,
+        authorName: profile?.name ?? "",
       });
       router.push(`/projects/${id}`);
     } catch (err) {

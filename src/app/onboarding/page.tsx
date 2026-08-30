@@ -6,7 +6,7 @@ import { AuthGuard } from "@/components/layout/AuthGuard";
 import { Logo } from "@/components/layout/Logo";
 import { Alert, Button, cx, Field, Input } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
-import { GRADES, INTEREST_CATEGORIES } from "@/lib/constants";
+import { CLASS_LETTERS, GRADES, INTEREST_CATEGORIES } from "@/lib/constants";
 import { saveOnboarding } from "@/lib/firebase/db";
 import { t } from "@/lib/i18n/kk";
 import type { CategoryKey } from "@/lib/types";
@@ -17,6 +17,7 @@ function OnboardingForm() {
   const [name, setName] = useState("");
   const [age, setAge] = useState("");
   const [grade, setGrade] = useState<number | null>(null);
+  const [letter, setLetter] = useState<string | null>(null);
   const [interests, setInterests] = useState<CategoryKey[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
@@ -52,6 +53,7 @@ function OnboardingForm() {
         name: name.trim(),
         age: ageNumber,
         grade: grade as number,
+        classroom: letter ? `${grade}${letter}` : `${grade}`,
         interests,
       });
       await refresh();
@@ -125,6 +127,30 @@ function OnboardingForm() {
                 {errors.grade}
               </span>
             ) : null}
+          </div>
+
+          <div>
+            <span className="mb-2 block text-sm font-bold">
+              {t.onboarding.letterQuestion}
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {CLASS_LETTERS.map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  onClick={() => setLetter((prev) => (prev === l ? null : l))}
+                  aria-pressed={letter === l}
+                  className={cx(
+                    "chip",
+                    letter === l
+                      ? "border-brand-500 bg-brand-50 text-brand-700"
+                      : "border-slate-200 bg-white hover:border-brand-300",
+                  )}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div>

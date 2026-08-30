@@ -8,11 +8,17 @@ import { cx } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
 import { t } from "@/lib/i18n/kk";
 
-const LINKS = [
+const STUDENT_LINKS = [
   { href: "/dashboard", label: t.nav.home, emoji: "🔬" },
   { href: "/projects", label: t.nav.projects, emoji: "📁" },
+  { href: "/gallery", label: t.nav.gallery, emoji: "🖼" },
   { href: "/research-profile", label: t.nav.skills, emoji: "📊" },
   { href: "/profile", label: t.nav.profile, emoji: "👤" },
+];
+
+const TEACHER_LINKS = [
+  { href: "/teacher", label: t.nav.teacherHome, emoji: "🏫" },
+  { href: "/gallery", label: t.nav.gallery, emoji: "🖼" },
 ];
 
 export function AppHeader() {
@@ -26,12 +32,15 @@ export function AppHeader() {
     router.push("/");
   }
 
+  const isTeacher = profile?.role === "teacher";
+  const LINKS = isTeacher ? TEACHER_LINKS : STUDENT_LINKS;
+  const homeHref = isTeacher ? "/teacher" : "/dashboard";
   const initial = (profile?.name ?? "?").trim().charAt(0).toUpperCase();
 
   return (
     <header className="no-print sticky top-0 z-40 border-b border-white/70 bg-white/80 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link href="/dashboard" aria-label={t.brand.name}>
+        <Link href={homeHref} aria-label={t.brand.name}>
           <Logo compact />
         </Link>
 
@@ -59,7 +68,7 @@ export function AppHeader() {
 
         <div className="flex items-center gap-2">
           <Link
-            href="/profile"
+            href={isTeacher ? "/teacher" : "/profile"}
             className="hidden items-center gap-2.5 rounded-2xl border border-slate-200 py-1.5 pr-3.5 pl-1.5 transition hover:border-brand-300 sm:flex"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-400 text-sm font-extrabold text-white">

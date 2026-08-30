@@ -25,9 +25,14 @@ export function AiFeedback({
           </p>
           <p className="mt-1 text-sm font-semibold">{analysis.feedback}</p>
           {analysis.nextQuestion ? (
-            <p className="mt-2.5 rounded-2xl rounded-tl-sm border-2 border-brand-100 bg-white px-3.5 py-2.5 text-sm font-bold text-brand-800">
-              {analysis.nextQuestion}
-            </p>
+            <>
+              <p className="mt-2.5 rounded-2xl rounded-tl-sm border-2 border-brand-100 bg-white px-3.5 py-2.5 text-sm font-bold text-brand-800">
+                {analysis.nextQuestion}
+              </p>
+              <p className="mt-2 text-xs font-semibold text-[color:var(--color-muted)]">
+                {t.quest.replyAboveHint}
+              </p>
+            </>
           ) : null}
         </div>
       </div>
@@ -93,7 +98,7 @@ export function StepFrame({
 
       <div className="mt-7 flex flex-wrap items-center gap-3">
         <Button size="lg" loading={saving} disabled={!canSave} onClick={onSave}>
-          {saveLabel ?? `${t.common.save} · ${t.common.next}`}
+          {saveLabel ?? t.common.save}
         </Button>
         {extraAction}
       </div>

@@ -7,27 +7,41 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    // Мұғалім кабинеті: рөлі "teacher" болса, оқушылардың деректерін оқи алады (жазуға болмайды).
+    function isTeacher() {
+      return request.auth != null &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher';
+    }
+
     // Профиль ученика
     match /users/{uid} {
-      allow read, create, update: if isOwner(uid);
+      allow read: if isOwner(uid) || isTeacher();
+      allow create, update: if isOwner(uid);
       allow delete: if false;
     }
 
     // Research Profile — по одному документу на ученика
     match /researchProfiles/{uid} {
-      allow read, create, update: if isOwner(uid);
+      allow read: if isOwner(uid) || isTeacher();
+      allow create, update: if isOwner(uid);
       allow delete: if false;
     }
 
     // Результаты стартовой миссии
     match /diagnosticResults/{uid} {
-      allow read, create, update: if isOwner(uid);
+      allow read: if isOwner(uid) || isTeacher();
+      allow create, update: if isOwner(uid);
       allow delete: if false;
     }
 
-    // Проекты: доступ только к своим
+    // Проекты: доступ только к своим, мұғалімге тек оқу үшін,
+    // аяқталған жобалар кез келген авторизацияланған адамға оқылады (ZERDE GALLERY).
     match /projects/{projectId} {
-      allow read, update, delete: if request.auth != null
+      allow read: if request.auth != null
+        && (resource.data.userId == request.auth.uid
+          || isTeacher()
+          || resource.data.status == 'completed');
+      allow update, delete: if request.auth != null
         && resource.data.userId == request.auth.uid;
       allow create: if request.auth != null
         && request.resource.data.userId == request.auth.uid;

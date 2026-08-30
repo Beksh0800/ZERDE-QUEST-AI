@@ -32,12 +32,18 @@ export interface Gamification {
   badges: string[];
 }
 
+/** Роль аккаунта — упрощённый выбор при регистрации, без кодов приглашения. */
+export type UserRole = "student" | "teacher";
+
 export interface UserProfile {
   uid: string;
   name: string;
   email: string;
+  role: UserRole;
   age: number | null;
   grade: number | null;
+  /** Сынып (мыс. «4Ә») — используется мұғалім кабинетінде топтау үшін. */
+  classroom: string | null;
   interests: CategoryKey[];
   onboardingDone: boolean;
   diagnosticDone: boolean;
@@ -146,6 +152,8 @@ export interface ProjectSteps {
 export interface Project {
   id: string;
   userId: string;
+  /** Автор атауы — толықтырылған кезде (Gallery-де оқушының профилін оқымау үшін). */
+  authorName: string;
   title: string;
   description: string;
   category: CategoryKey;

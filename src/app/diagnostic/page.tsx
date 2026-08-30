@@ -118,6 +118,8 @@ function DiagnosticMission() {
     SKILL_ICON[stepKey === "question" ? "researchQuestion" : stepKey];
   const isLast = index === STEPS.length - 1;
   const answer = answers[stepKey];
+  const answerTooShort = answer.trim().length > 0 && answer.trim().length < 4;
+  const canProceed = answer.trim().length >= 4;
 
   async function finish() {
     if (!user) return;
@@ -240,6 +242,12 @@ function DiagnosticMission() {
           autoFocus
         />
 
+        {answerTooShort ? (
+          <p className="mt-2 text-xs font-semibold text-amber-600">
+            {t.diagnostic.tooShort}
+          </p>
+        ) : null}
+
         {error ? (
           <div className="mt-4">
             <Alert>{error}</Alert>
@@ -255,14 +263,14 @@ function DiagnosticMission() {
             {t.common.back}
           </Button>
           {isLast ? (
-            <Button size="lg" onClick={finish} disabled={!answer.trim()}>
+            <Button size="lg" onClick={finish} disabled={!canProceed}>
               {t.diagnostic.finish}
             </Button>
           ) : (
             <Button
               size="lg"
               onClick={() => setIndex((i) => i + 1)}
-              disabled={!answer.trim()}
+              disabled={!canProceed}
             >
               {t.common.next}
             </Button>

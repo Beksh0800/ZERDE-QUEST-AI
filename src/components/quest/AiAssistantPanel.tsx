@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Robot } from "@/components/art/Robot";
 import { useCurrentDraft } from "@/components/quest/DraftContext";
+import { stepContext } from "@/components/quest/steps/shared";
 import { Alert, Button, cx, Input, Spinner } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
 import { askAssistant } from "@/lib/ai/client";
@@ -11,23 +12,6 @@ import { t } from "@/lib/i18n/kk";
 import type { AssistMessage, Project, StepNumber, SupportType } from "@/lib/types";
 
 const QUICK_ACTIONS = ["hint", "example", "question", "check"] as const;
-
-/** Собирает уже написанные ребёнком ответы — AI обязан отвечать в контексте (ТЗ §30). */
-function previousAnswers(project: Project): Record<string, string> {
-  return {
-    topic: project.steps["1"].topic,
-    problem: project.steps["2"].problem,
-    researchQuestion: project.steps["3"].researchQuestion,
-    hypothesis: project.steps["4"].hypothesis,
-    experiment: [
-      project.steps["5"].independentVariable,
-      project.steps["5"].dependentVariable,
-    ]
-      .filter(Boolean)
-      .join(" / "),
-    dataAnalysis: project.steps["6"].studentAnalysis,
-  };
-}
 
 /** Что уже закрыто, а что впереди — чтобы AI знал, на каком месте пути ребёнок. */
 function questProgress(project: Project, step: StepNumber): string {
@@ -86,7 +70,7 @@ export function AiAssistantPanel({
         supportType,
         currentStep: t.quest.steps[step],
         topic: project.title,
-        previousAnswers: previousAnswers(project),
+        previousAnswers: stepContext(project),
         progress: questProgress(project, step),
         currentDraft: draft,
         messages: next.slice(-10),

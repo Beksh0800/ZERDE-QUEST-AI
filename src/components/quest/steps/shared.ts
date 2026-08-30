@@ -29,8 +29,9 @@ export interface StepProps {
 
 /**
  * Общий сценарий шага: отправить ответ на анализ AI, показать встречный вопрос,
- * сохранить. Шаг закрывается, только если AI не оценил ответ как «no» —
- * но ребёнок всегда может пойти дальше вручную (не блокируем прогресс).
+ * сохранить. Авто-өту тек "yes" болғанда — "partial"/"no" кезінде AI-дың кері
+ * байланысын оқитын уақыт беру үшін бетті өзгертпейміз, бала «Келесі» батырмасын
+ * өзі басады (кіші сынып оқушысы AI мәтінін секундта оқи алмайды).
  */
 export function useStepAnalysis(props: StepProps) {
   const [analysis, setAnalysis] = useState<AiAnalysis | null>(null);
@@ -59,7 +60,10 @@ export function useStepAnalysis(props: StepProps) {
         context: input.context,
       });
 
-      const completed = result.success !== "no";
+      // "partial" — AI-дың нақтылайтын сұрағы бар дегенді білдіреді, оны оқуға
+      // уақыт керек (кіші сынып оқушысы тез оқи алмайды), сондықтан авто-өтпейміз —
+      // тек толық "yes" болғанда ғана өзі жалғасады, қалғанында бала өзі «Келесі» басады.
+      const completed = result.success === "yes";
       setAnalysis(result);
       await props.onSave(input.stepKey, input.build(result, completed));
       if (completed) props.onGoNext();
@@ -93,12 +97,24 @@ export function useStepAnalysis(props: StepProps) {
   return { analysis, setAnalysis, saving, error, runAndSave, saveOnly };
 }
 
-/** Контекст предыдущих шагов, который получает AI. */
+/**
+ * Толық жоба контексті — тақырыптан бастап барлық толтырылған қадамдар.
+ * AI дұрыс сұрақ қою үшін не тақырып, не бұрынғы жауаптарды болжамауы керек —
+ * барлығын осы жерден нақты алады (тек толтырылған өрістер, бос жолды жібермейміз).
+ */
 export function stepContext(project: Project): Record<string, string> {
-  return {
+  const experiment = project.steps["5"];
+  const raw: Record<string, string> = {
     topic: project.steps["1"].topic,
     problem: project.steps["2"].problem,
     researchQuestion: project.steps["3"].researchQuestion,
     hypothesis: project.steps["4"].hypothesis,
+    independentVariable: experiment.independentVariable,
+    dependentVariable: experiment.dependentVariable,
+    experimentSteps: experiment.experimentSteps.filter(Boolean).join("; "),
+    dataAnalysis: project.steps["6"].studentAnalysis,
   };
+  return Object.fromEntries(
+    Object.entries(raw).filter(([, value]) => value && value.trim()),
+  );
 }

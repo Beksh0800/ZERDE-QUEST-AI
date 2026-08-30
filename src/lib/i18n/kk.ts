@@ -20,6 +20,8 @@ export const t = {
     profile: "Профиль",
     logout: "Шығу",
     menu: "Мәзір",
+    teacherHome: "Сыныбым",
+    gallery: "Галерея",
   },
 
   common: {
@@ -92,6 +94,8 @@ export const t = {
     password: "Құпиясөз",
     passwordPlaceholder: "Кемінде 6 таңба",
     passwordConfirm: "Құпиясөзді растау",
+    roleQuestion: "Сен кімсің?",
+    roles: { student: "Оқушымын", teacher: "Мұғаліммін" },
     registerButton: "Тіркелу",
     loginButton: "Кіру",
     resetButton: "Сілтеме жіберу",
@@ -125,6 +129,7 @@ export const t = {
     nameQuestion: "Атың қалай?",
     ageQuestion: "Неше жастасың?",
     gradeQuestion: "Қай сыныпта оқисың?",
+    letterQuestion: "Сыныбыңның әрпі (міндетті емес)",
     interestsQuestion: "Саған не қызықты?",
     interestsHint: "Бірнешеуін таңдай аласың",
     grade: (n: number) => `${n} сынып`,
@@ -177,6 +182,7 @@ export const t = {
       },
     },
     tableHeaders: { day: "Күн", light: "Жарық", shade: "Көлеңке" },
+    tooShort: "Толығырақ жаз — кемінде бірнеше сөз керек.",
     finish: "Миссияны аяқтау",
     analyzing: "ZERDE AI сенің жауаптарыңды талдап жатыр...",
     analyzingHint: "Бұл бірнеше секунд алады",
@@ -285,6 +291,7 @@ export const t = {
     openAi: "ZERDE AI",
     savedAt: "Сақталды",
     lockedHint: "Алдымен алдыңғы қадамдарды аяқта.",
+    replyAboveHint: "👆 Жауабыңды жоғарыдағы өрісте толықтырып жаз да, «Сақтау» батырмасын қайта бас.",
   },
 
   step1: {
@@ -358,9 +365,11 @@ export const t = {
     diffLabel: "Айырмашылық",
     analysisTitle: "Деректерді талдау",
     analysisPlaceholder: "Мен графиктен көрдім...",
+    // Тақырыпқа тәуелді емес — "өсімдік" деп қатырмаймыз, әйтпесе AI кез келген
+    // жобада (мыс. иттер туралы) сол сөзбойынша сұрай береді (тек ТЗ мысалына сәйкес).
     aiQuestions: {
-      guided: "Қай өсімдік биігірек?",
-      guided_thinking: "Қай өсімдік жылдамырақ өсті?",
+      guided: (a: string, b: string) => `${a} бен ${b} — қайсысында сан үлкенірек?`,
+      guided_thinking: (a: string, b: string) => `${a} мен ${b} қалай өзгерді — қайсысы жылдамырақ?`,
       independent: "Графиктен қандай заңдылықты байқадың?",
     },
   },
@@ -468,6 +477,45 @@ export const t = {
     gradeValue: (n: number) => `${n} сынып`,
     editInterests: "Қызығушылықтарды өзгерту",
     logout: "Шығу",
+  },
+
+  teacher: {
+    title: "Мұғалім кабинеті",
+    lead: "Сыныптарыңдағы оқушылардың зерттеу барысын осы жерден бақыла.",
+    noClassroom: "Сыныбы көрсетілмеген",
+    studentsCount: (n: number) => `${n} оқушы`,
+    empty: "Әзірге тіркелген оқушы жоқ.",
+    emptyHint: "Оқушылар тіркелгенде олар осы жерде көрінеді.",
+    statuses: {
+      topic: "тақырып таңдау кезеңінде",
+      experiment: "зерттеу кезеңінде",
+      done: "аяқтауда",
+    },
+    noActiveProject: "Әзірге зерттеу баста­маған",
+    progress: (done: number, total: number) => `${done} / ${total} қадам`,
+    viewProfile: "Дағдыларын көру",
+    hideProfile: "Жасыру",
+    skillsTitle: "Зерттеушілік дағдылары",
+    noSkillsYet: "Алғашқы миссиядан әлі өткен жоқ.",
+    projectsTitle: "Жобалары",
+    noProjectsYet: "Жоба әлі жоқ.",
+    insightsTitle: "🤖 ZERDE AI аналитикасы",
+    insightsEmpty: "Аналитика үшін кемінде бір оқушы алғашқы миссиядан өтуі керек.",
+    insightWeak: (skill: string, n: number) =>
+      `Сынып оқушыларының көпшілігі (${n}) «${skill}» дағдысында қиналады — осы бағытта қосымша қолдау керек.`,
+    insightStrong: (skill: string, n: number) =>
+      `${n} оқушы «${skill}» дағдысында жоғары деңгейге жетті — оларға күрделірек тапсырма беруге болады.`,
+  },
+
+  gallery: {
+    title: "ZERDE GALLERY",
+    lead: "Оқушылардың аяқталған үздік ғылыми жобалары осында жиналады.",
+    empty: "Әзірге аяқталған жоба жоқ.",
+    emptyHint: "Бірінші зерттеуіңді аяқтасаң, ол осы жерде көрінеді.",
+    byAuthor: (name: string) => `Автор: ${name}`,
+    previewCount: (n: number) => `${n} аяқталған жоба`,
+    previewEmpty: "Оқушылар зерттеулерін аяқтаған сайын осы жерде көрінеді.",
+    previewSeeAll: "Галереяны ашу",
   },
 
   errors: {
