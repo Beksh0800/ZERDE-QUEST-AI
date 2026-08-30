@@ -1,35 +1,17 @@
+import Image from "next/image";
 import { t } from "@/lib/i18n/kk";
 
-/** Логотип-атом из макета: орбиты вокруг ядра. */
+/** Логотип-маскот — favicon-мен бірдей ZERDE роботының басы. */
 export function AtomMark({ size = 40 }: { size?: number }) {
   return (
-    <svg
+    <Image
+      src="/logo-mark.png"
+      alt=""
       width={size}
       height={size}
-      viewBox="0 0 48 48"
-      fill="none"
-      aria-hidden
       className="shrink-0"
-    >
-      <rect width="48" height="48" rx="14" fill="url(#zerde-mark)" />
-      <g
-        stroke="white"
-        strokeWidth="1.8"
-        opacity="0.95"
-        transform="translate(24 24)"
-      >
-        <ellipse rx="13" ry="6" />
-        <ellipse rx="13" ry="6" transform="rotate(60)" />
-        <ellipse rx="13" ry="6" transform="rotate(120)" />
-      </g>
-      <circle cx="24" cy="24" r="3.4" fill="white" />
-      <defs>
-        <linearGradient id="zerde-mark" x1="0" y1="0" x2="48" y2="48">
-          <stop stopColor="#4F5BD5" />
-          <stop offset="1" stopColor="#6C7BF0" />
-        </linearGradient>
-      </defs>
-    </svg>
+      priority
+    />
   );
 }
 

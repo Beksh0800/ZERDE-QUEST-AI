@@ -7,7 +7,7 @@ import { ProjectCard } from "@/components/quest/ProjectCard";
 import { EmptyProjectsScene } from "@/components/art/Scenes";
 import { Card, cx, LinkButton, LoadingScreen } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
-import { listProjects } from "@/lib/firebase/db";
+import { deleteProject, listProjects } from "@/lib/firebase/db";
 import { t } from "@/lib/i18n/kk";
 import type { Project, ProjectStatus } from "@/lib/types";
 
@@ -34,6 +34,17 @@ function ProjectsList() {
       projects?.filter((p) => filter === "all" || p.status === filter) ?? [],
     [projects, filter],
   );
+
+  async function handleDelete(project: Project) {
+    if (!window.confirm(t.projects.deleteConfirm)) return;
+    setProjects((prev) => prev?.filter((p) => p.id !== project.id) ?? prev);
+    try {
+      await deleteProject(project.id);
+    } catch (error) {
+      console.error("[projects] delete failed:", error);
+      setProjects((prev) => (prev ? [...prev, project] : prev));
+    }
+  }
 
   if (projects === null) return <LoadingScreen label={t.common.loading} />;
 
@@ -81,7 +92,7 @@ function ProjectsList() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+            <ProjectCard key={project.id} project={project} onDelete={handleDelete} />
           ))}
         </div>
       )}
