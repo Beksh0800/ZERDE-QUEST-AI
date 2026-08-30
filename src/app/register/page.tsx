@@ -8,10 +8,13 @@ import { Alert, Button, Field, Input, PasswordInput } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
 import { authErrorMessage } from "@/lib/firebase/errors";
 import { t } from "@/lib/i18n/kk";
+import { cx } from "@/components/ui";
+import type { UserRole } from "@/lib/types";
 
 export default function RegisterPage() {
   const router = useRouter();
   const { register, configured } = useAuth();
+  const [role, setRole] = useState<UserRole>("student");
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -43,8 +46,8 @@ export default function RegisterPage() {
     if (!validate()) return;
     setLoading(true);
     try {
-      await register(form.name.trim(), form.email.trim(), form.password);
-      router.push("/onboarding");
+      await register(form.name.trim(), form.email.trim(), form.password, role);
+      router.push(role === "teacher" ? "/teacher" : "/onboarding");
     } catch (error) {
       setFormError(authErrorMessage(error));
     } finally {
@@ -68,6 +71,28 @@ export default function RegisterPage() {
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {!configured ? <Alert>{t.auth.errors.notConfigured}</Alert> : null}
         {formError ? <Alert>{formError}</Alert> : null}
+
+        <div>
+          <span className="mb-2 block text-sm font-bold">{t.auth.roleQuestion}</span>
+          <div className="grid grid-cols-2 gap-2">
+            {(["student", "teacher"] as UserRole[]).map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setRole(option)}
+                aria-pressed={role === option}
+                className={cx(
+                  "chip justify-center",
+                  role === option
+                    ? "border-brand-500 bg-brand-50 text-brand-700"
+                    : "border-slate-200 bg-white hover:border-brand-300",
+                )}
+              >
+                {t.auth.roles[option]}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <Field label={t.auth.name} error={errors.name}>
           <Input

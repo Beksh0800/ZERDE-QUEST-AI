@@ -102,7 +102,7 @@ function Section({
 
 function ResultView() {
   const params = useParams<{ id: string }>();
-  const { profile, refresh } = useAuth();
+  const { user, profile, refresh } = useAuth();
   const [project, setProject] = useState<Project | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [finishing, setFinishing] = useState(false);
@@ -137,6 +137,8 @@ function ResultView() {
   const s = project.steps;
   const done = completedStepCount(project);
   const isCompleted = project.status === "completed";
+  // Gallery-де кез келген оқушы басқа біреудің аяқталған жобасын оқи алады — тек оқу режимі.
+  const isOwner = user?.uid === project.userId;
 
   async function edit(field: "problem" | "researchQuestion" | "hypothesis" | "studentAnalysis" | "finalConclusion", next: string) {
     if (!project) return;
@@ -189,14 +191,16 @@ function ResultView() {
           <p className="mt-3 text-sm text-white/80">
             {project.title} · {t.result.doneSteps(done)}
           </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-3 no-print">
-            <LinkButton href="/projects/new" variant="secondary">
-              {t.result.newResearch}
-            </LinkButton>
-            <LinkButton href="/dashboard" variant="secondary">
-              {t.nav.home}
-            </LinkButton>
-          </div>
+          {isOwner ? (
+            <div className="mt-5 flex flex-wrap justify-center gap-3 no-print">
+              <LinkButton href="/projects/new" variant="secondary">
+                {t.result.newResearch}
+              </LinkButton>
+              <LinkButton href="/dashboard" variant="secondary">
+                {t.nav.home}
+              </LinkButton>
+            </div>
+          ) : null}
         </Card>
       ) : null}
 
@@ -232,17 +236,17 @@ function ResultView() {
         <Section
           title={t.result.sections.problem}
           value={s["2"].problem}
-          onSave={(next) => edit("problem", next)}
+          onSave={isOwner ? (next) => edit("problem", next) : undefined}
         />
         <Section
           title={t.result.sections.question}
           value={s["3"].researchQuestion}
-          onSave={(next) => edit("researchQuestion", next)}
+          onSave={isOwner ? (next) => edit("researchQuestion", next) : undefined}
         />
         <Section
           title={t.result.sections.hypothesis}
           value={s["4"].hypothesis}
-          onSave={(next) => edit("hypothesis", next)}
+          onSave={isOwner ? (next) => edit("hypothesis", next) : undefined}
         />
 
         <Section title={t.result.sections.experiment}>
@@ -321,7 +325,7 @@ function ResultView() {
         <Section
           title={t.result.sections.analysis}
           value={s["6"].studentAnalysis}
-          onSave={(next) => edit("studentAnalysis", next)}
+          onSave={isOwner ? (next) => edit("studentAnalysis", next) : undefined}
         />
 
         <Section title={t.result.sections.conclusion}>
@@ -361,19 +365,19 @@ function ResultView() {
             {t.result.confirm}
           </Button>
         </div>
-      ) : (
+      ) : isOwner ? (
         <Card className="mt-7">
           <CardTitle emoji="🏅" title={t.game.badgesTitle} />
           <BadgeGrid earned={(profile?.gamification ?? EMPTY_GAMIFICATION).badges} />
         </Card>
-      )}
+      ) : null}
     </PageShell>
   );
 }
 
 export default function ProjectResultPage() {
   return (
-    <AuthGuard>
+    <AuthGuard anyRole>
       <ResultView />
     </AuthGuard>
   );

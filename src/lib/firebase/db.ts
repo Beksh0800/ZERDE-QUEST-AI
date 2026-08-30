@@ -5,6 +5,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  onSnapshot,
   orderBy,
   query,
   setDoc,
@@ -38,6 +39,7 @@ import type {
   StepNumber,
   SupportType,
   UserProfile,
+  UserRole,
 } from "@/lib/types";
 
 const USERS = "users";
@@ -53,16 +55,21 @@ export async function createUserProfile(
   uid: string,
   name: string,
   email: string,
+  role: UserRole = "student",
 ): Promise<UserProfile> {
+  const isTeacher = role === "teacher";
   const profile: UserProfile = {
     uid,
     name,
     email,
+    role,
     age: null,
     grade: null,
+    classroom: null,
     interests: [],
-    onboardingDone: false,
-    diagnosticDone: false,
+    // Мұғалімге алғашқы зерттеуші миссиясы мен onboarding қажет емес (ТЗ §7 — рөл тек оқушыға арналған).
+    onboardingDone: isTeacher,
+    diagnosticDone: isTeacher,
     gamification: EMPTY_GAMIFICATION,
     createdAt: now(),
     updatedAt: now(),
@@ -85,9 +92,68 @@ export async function updateUserProfile(
 
 export async function saveOnboarding(
   uid: string,
-  data: { name: string; age: number; grade: number; interests: CategoryKey[] },
+  data: {
+    name: string;
+    age: number;
+    grade: number;
+    classroom: string | null;
+    interests: CategoryKey[];
+  },
 ): Promise<void> {
   await updateUserProfile(uid, { ...data, onboardingDone: true });
+}
+
+/* ------------------------------ teacher --------------------------------- */
+
+/** Барлық оқушылар (рөлі бойынша) — мұғалім кабинеті үшін (ТЗ-дан тыс, қосымша модуль). */
+export async function listStudents(): Promise<UserProfile[]> {
+  const q = query(collection(getDb(), USERS), where("role", "==", "student"));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => d.data() as UserProfile);
+}
+
+/** Тізім өзгерген сайын (жаңа оқушы тіркелгенде де) қайта шақырады — беттi қолмен жаңартпай. */
+export function subscribeStudents(
+  onChange: (students: UserProfile[]) => void,
+  onError: (error: unknown) => void,
+): () => void {
+  const q = query(collection(getDb(), USERS), where("role", "==", "student"));
+  return onSnapshot(
+    q,
+    (snap) => onChange(snap.docs.map((d) => d.data() as UserProfile)),
+    onError,
+  );
+}
+
+/** Бір оқушының жобалары өзгерген сайын қайта шақырады (мұғалім кабинеті). */
+export function subscribeProjects(
+  uid: string,
+  onChange: (projects: Project[]) => void,
+  onError: (error: unknown) => void,
+): () => void {
+  const q = query(
+    collection(getDb(), PROJECTS),
+    where("userId", "==", uid),
+    orderBy("updatedAt", "desc"),
+  );
+  return onSnapshot(
+    q,
+    (snap) => onChange(snap.docs.map((d) => ({ ...(d.data() as Project), id: d.id }))),
+    onError,
+  );
+}
+
+/** Бір оқушының Research Profile-і өзгерген сайын қайта шақырады (мұғалім кабинеті). */
+export function subscribeResearchProfile(
+  uid: string,
+  onChange: (profile: ResearchProfile | null) => void,
+  onError: (error: unknown) => void,
+): () => void {
+  return onSnapshot(
+    doc(getDb(), PROFILES, uid),
+    (snap) => onChange(snap.exists() ? (snap.data() as ResearchProfile) : null),
+    onError,
+  );
 }
 
 /* --------------------------- research profile -------------------------- */
@@ -170,10 +236,16 @@ export async function getProject(id: string): Promise<Project | null> {
 
 export async function createProject(
   uid: string,
-  input: { title: string; description: string; category: CategoryKey },
+  input: {
+    title: string;
+    description: string;
+    category: CategoryKey;
+    authorName: string;
+  },
 ): Promise<string> {
   const project = {
     userId: uid,
+    authorName: input.authorName,
     title: input.title,
     description: input.description,
     category: input.category,
@@ -186,6 +258,23 @@ export async function createProject(
   const ref = await addDoc(collection(getDb(), PROJECTS), project);
   await demoteOtherActiveProjects(uid, ref.id);
   return ref.id;
+}
+
+/** Аяқталған жобалар — ZERDE GALLERY үшін (ТЗ-дан тыс, қосымша модуль). Жаңа жоба аяқталған сайын өзі жаңарады. */
+export function subscribeCompletedProjects(
+  onChange: (projects: Project[]) => void,
+  onError: (error: unknown) => void,
+): () => void {
+  const q = query(
+    collection(getDb(), PROJECTS),
+    where("status", "==", "completed"),
+    orderBy("updatedAt", "desc"),
+  );
+  return onSnapshot(
+    q,
+    (snap) => onChange(snap.docs.map((d) => ({ ...(d.data() as Project), id: d.id }))),
+    onError,
+  );
 }
 
 /** Инвариант ТЗ §18: активным может быть только один проект. */

@@ -5,7 +5,7 @@ import { DataChart } from "@/components/data/DataChart";
 import { DataTable } from "@/components/data/DataTable";
 import { usePublishDraft } from "@/components/quest/DraftContext";
 import { StepFrame } from "@/components/quest/StepFrame";
-import { useStepAnalysis, type StepProps } from "@/components/quest/steps/shared";
+import { stepContext, useStepAnalysis, type StepProps } from "@/components/quest/steps/shared";
 import { Button, cx, Field, Input, Textarea } from "@/components/ui";
 import { t } from "@/lib/i18n/kk";
 import type { ChartType, DataRow } from "@/lib/types";
@@ -39,7 +39,11 @@ export function Step6Data(props: StepProps) {
   const filledRows = rows.filter(
     (row) => row.label.trim() && (row.seriesA !== null || row.seriesB !== null),
   );
-  const aiQuestion = t.step6.aiQuestions[props.supportType];
+  const aiQuestions = t.step6.aiQuestions;
+  const aiQuestion =
+    props.supportType === "independent"
+      ? aiQuestions.independent
+      : aiQuestions[props.supportType](seriesALabel, seriesBLabel);
 
   usePublishDraft({
     [t.step6.tableTitle]: filledRows
@@ -66,8 +70,7 @@ export function Step6Data(props: StepProps) {
           task: aiQuestion,
           studentAnswer: studentAnalysis.trim(),
           context: {
-            topic: props.project.title,
-            hypothesis: props.project.steps["4"].hypothesis,
+            ...stepContext(props.project),
             data: filledRows
               .map(
                 (row) =>
@@ -88,7 +91,7 @@ export function Step6Data(props: StepProps) {
       }
       extraAction={
         shown ? (
-          <Button variant="secondary" onClick={props.onGoNext}>
+          <Button variant="secondary" size="lg" onClick={props.onGoNext}>
             {t.common.next}
           </Button>
         ) : null

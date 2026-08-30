@@ -68,6 +68,9 @@ export const PROJECT_CATEGORIES = CATEGORIES.filter((c) => c.key !== "daily");
 
 export const GRADES = [1, 2, 3, 4];
 
+/** Сынып әрпі — таза топтау үшін, міндетті емес (ТЗ-дан тыс, мұғалім кабинеті). */
+export const CLASS_LETTERS = ["А", "Ә", "Б", "В"];
+
 export const DEFAULT_RESEARCH_PROFILE: Record<SkillKey, SkillLevel> = {
   observation: "developing",
   researchQuestion: "developing",

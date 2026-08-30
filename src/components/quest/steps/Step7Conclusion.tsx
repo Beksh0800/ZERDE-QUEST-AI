@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { usePublishDraft } from "@/components/quest/DraftContext";
 import { StepFrame } from "@/components/quest/StepFrame";
-import { useStepAnalysis, type StepProps } from "@/components/quest/steps/shared";
+import { stepContext, useStepAnalysis, type StepProps } from "@/components/quest/steps/shared";
 import { Button, cx, Field, Textarea } from "@/components/ui";
 import { t } from "@/lib/i18n/kk";
 import type { HypothesisResult } from "@/lib/types";
@@ -52,9 +52,7 @@ export function Step7Conclusion(
           task: t.step7.finalLabel,
           studentAnswer: finalConclusion.trim(),
           context: {
-            researchQuestion: props.project.steps["3"].researchQuestion,
-            hypothesis: props.project.steps["4"].hypothesis,
-            dataAnalysis: props.project.steps["6"].studentAnalysis,
+            ...stepContext(props.project),
             learning: learning.trim(),
             hypothesisResult: result ?? "",
             dataConclusion: dataConclusion.trim(),

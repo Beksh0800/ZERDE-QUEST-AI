@@ -30,7 +30,7 @@ export function Step1Topic(props: StepProps) {
       }
       extraAction={
         editing ? null : (
-          <Button variant="secondary" onClick={() => setEditing(true)}>
+          <Button variant="secondary" size="lg" onClick={() => setEditing(true)}>
             {t.step1.change}
           </Button>
         )

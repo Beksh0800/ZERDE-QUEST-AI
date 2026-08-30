@@ -24,7 +24,7 @@ import {
   getResearchProfile,
   getUserProfile,
 } from "@/lib/firebase/db";
-import type { ResearchProfile, UserProfile } from "@/lib/types";
+import type { ResearchProfile, UserProfile, UserRole } from "@/lib/types";
 
 interface AuthState {
   user: User | null;
@@ -37,7 +37,12 @@ interface AuthState {
    * "unavailable" — база не создана. Показываем это вместо вечной загрузки.
    */
   dataError: "forbidden" | "unavailable" | null;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  register: (
+    name: string,
+    email: string,
+    password: string,
+    role: UserRole,
+  ) => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -101,14 +106,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user, loadProfiles]);
 
   const register = useCallback(
-    async (name: string, email: string, password: string) => {
+    async (name: string, email: string, password: string, role: UserRole) => {
       const credential = await createUserWithEmailAndPassword(
         getFirebaseAuth(),
         email,
         password,
       );
       await updateProfile(credential.user, { displayName: name });
-      const created = await createUserProfile(credential.user.uid, name, email);
+      const created = await createUserProfile(
+        credential.user.uid,
+        name,
+        email,
+        role,
+      );
       setProfile(created);
     },
     [],

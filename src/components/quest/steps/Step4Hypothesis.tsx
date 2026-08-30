@@ -52,7 +52,7 @@ export function Step4Hypothesis(props: StepProps) {
       }
       extraAction={
         shown ? (
-          <Button variant="secondary" onClick={props.onGoNext}>
+          <Button variant="secondary" size="lg" onClick={props.onGoNext}>
             {t.common.next}
           </Button>
         ) : null
